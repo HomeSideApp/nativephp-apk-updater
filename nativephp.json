@@ -31,9 +31,12 @@
         }
     ],
     "android": {
-        "min_version": 26,
+        "min_version": 29,
         "permissions": [
             "android.permission.REQUEST_INSTALL_PACKAGES"
         ]
+    },
+    "ios": {
+        "min_version": "18.2"
     }
 }

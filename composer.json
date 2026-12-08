@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "homeside/apk-updater",
+    "name": "homeside/nativephp-apk-updater",
     "description": "Self-hosted APK updates for NativePHP Mobile on Android: download, verify and hand the system installer an update, with no Play Store involved.",
     "type": "nativephp-plugin",
     "license": "MIT",
@@ -45,7 +45,14 @@
             "aliases": {
                 "ApkUpdater": "Homeside\\ApkUpdater\\Facades\\ApkUpdater"
             }
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
         }
+    },
+    "support": {
+        "issues": "https://github.com/HomeSideApp/nativephp-apk-updater/issues",
+        "source": "https://github.com/HomeSideApp/nativephp-apk-updater"
     },
     "scripts": {
         "test": "phpunit",

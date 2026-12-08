@@ -13,9 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # El core de NativePHP arrastra `endroid/qr-code`, que hoy exige PHP
-        # ^8.5: por debajo de eso `composer install` no resuelve. El código del
-        # plugin es 8.2-compatible, pero no se puede instalar sin el core.
+        # NativePHP's core pulls in `endroid/qr-code`, which today requires PHP
+        # ^8.5: below that `composer install` does not resolve. The plugin's own
+        # code is 8.2-compatible, but it cannot be installed without the core.
         php: ['8.5']
     steps:
       - uses: actions/checkout@v7
@@ -25,7 +25,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
-      - name: Cache de Composer
+      - name: Cache Composer packages
         uses: actions/cache@v6
         with:
           path: ~/.cache/composer
@@ -33,7 +33,7 @@ jobs:
           restore-keys: |
             composer-${{ runner.os }}-
 
-      - name: Dependencias
+      - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: PHPUnit
@@ -43,7 +43,7 @@ jobs:
         run: composer test:lint
 
   kotlin:
-    name: Lógica Kotlin
+    name: Kotlin logic
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -53,7 +53,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Módulo JVM: compila ApkUpdaterLogic.kt (sin Android) y corre JUnit.
-      - name: Tests de la lógica pura
+      # JVM module: compiles ApkUpdaterLogic.kt (no Android) and runs JUnit.
+      - name: Pure logic tests
         working-directory: tests/native
         run: ./gradlew test --no-daemon --console=plain

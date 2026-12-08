@@ -5,6 +5,6 @@ composer.lock
 .DS_Store
 .idea
 
-# Módulo Gradle de tests de la lógica Kotlin
+# Gradle module for the Kotlin logic tests
 /tests/native/build
 /tests/native/.gradle

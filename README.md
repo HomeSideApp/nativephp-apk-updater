@@ -39,14 +39,15 @@ This package is that plumbing, in one Kotlin object and a thin PHP wrapper.
 
 - `nativephp/mobile` **4.6+**
 - Android only (see [Limitations](#limitations))
+- Android SDK 29 or newer (the manifest declares `min_version` 29)
 - PHP 8.2+
 
 ## Installation
 
 ```bash
-composer require homeside/apk-updater
+composer require homeside/nativephp-apk-updater
 php artisan vendor:publish --tag=nativephp-plugins-provider   # once per app
-php artisan native:plugin:register homeside/apk-updater
+php artisan native:plugin:register homeside/nativephp-apk-updater
 php artisan native:plugin:validate
 ```
 
@@ -136,6 +137,42 @@ to the user:
 Invalid arguments (empty URL, non-hex checksum) throw `InvalidArgumentException`
 — those are programming errors, not user-facing states.
 
+### Usage (JavaScript)
+
+For Inertia + Vue/React apps, `resources/js/index.js` exports every bridge
+function:
+
+```js
+import { Download, Status, Install, Clear, OpenSettings } from 'homeside/nativephp-apk-updater';
+
+const download = await Download(url, { sha256, fileName: 'app-1.2.0.apk' });
+const status = await Status(download.id);
+
+if (status.status === 'successful') {
+    const result = await Install(download.id);
+
+    if (result.error === 'unknown_sources_disabled') {
+        await OpenSettings();
+    }
+}
+```
+
+CamelCase options are mapped to the native payload (`fileName` →
+`file_name`). Every function resolves to the same array the PHP facade returns.
+The plugin dispatches no events, so there is nothing to listen for.
+
+## Permissions
+
+| Platform | Permission | Why |
+|---|---|---|
+| Android | `android.permission.REQUEST_INSTALL_PACKAGES` | Lets the app hand an APK to the system installer |
+
+That permission is declared in `nativephp.json`, so the plugin compiler merges
+it into the host app's manifest. It is necessary but not sufficient: the user
+also has to allow *install unknown apps* for your application, which no app can
+grant itself. `install()` answers `unknown_sources_disabled` until then, and
+`openInstallSettings()` opens the right screen.
+
 ## How it works
 
 1. `Download` enqueues a `DownloadManager` request with
@@ -176,8 +213,8 @@ Three layers, ordered by how fast they fail:
 | **PHP contract** (fake `nativephp_call`) | `composer test` | payload shapes, error mapping, argument validation, the platform guard |
 | **App integration** (your suite) | `withApkUpdaterDownloaded()` … | that *your* screen reacts to the download and the installer |
 
-The Kotlin module compiles `resources/android/src/.../ApkUpdaterLogic.kt` —the
-file that holds every decision— and runs it with plain JUnit. It does not need
+The Kotlin module compiles `resources/android/src/.../ApkUpdaterLogic.kt` — the
+file that holds every decision — and runs it with plain JUnit. It does not need
 the Android SDK, an emulator, or Robolectric; a full run takes a few seconds.
 
 ```bash
@@ -203,13 +240,23 @@ Native::fakeBridge()
     ->withApkUpdaterStatus(status: 'successful', progress: 100, id: '7');
 
 Native::test(Profile::class)
-    ->press('Descargar actualización')
+    ->press('Download update')
     ->assertApkUpdaterDownloaded('https://example.test/app.apk')
     ->assertApkUpdaterInstalled('7');
 ```
 
 Also available: `withApkUpdaterDownloadError()`, `withApkUpdaterInstallError()`,
 `assertApkUpdaterSettingsOpened()`, `assertNoApkUpdaterCalls()`.
+
+### Frontend stacks
+
+| Stack | How it is used | Status |
+|---|---|---|
+| Livewire v3 / v4 | `ApkUpdater::download()` from an action, `$this->dispatch` for UI state; the test macros above | works, no event needed |
+| Inertia + Vue / React | `import { Download, Status, Install } from 'homeside/nativephp-apk-updater'` | provided in `resources/js/index.js`; a thin wrapper over the documented `/_native/api/call` endpoint |
+
+The plugin dispatches no events, so there is nothing to listen for on either
+side: poll `status()` from the screen that cares.
 
 ### What still needs a device
 
@@ -230,6 +277,18 @@ composer install
 composer test        # PHPUnit
 composer lint        # Pint
 ```
+
+## AI guidelines
+
+`resources/boost/guidelines/core.blade.php` ships Laravel Boost guidelines, so an
+AI assistant working in a host app knows the facade methods, the error codes and
+the one permission this plugin needs. They load with `php artisan boost:install`.
+
+## Support
+
+Open an issue at
+[HomeSideApp/nativephp-apk-updater](https://github.com/HomeSideApp/nativephp-apk-updater/issues).
+Version history lives in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

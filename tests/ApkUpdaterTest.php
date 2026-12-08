@@ -19,8 +19,8 @@ final class ApkUpdaterTest extends TestCase
         $GLOBALS['apk_updater_response'] = null;
         $GLOBALS['apk_updater_android'] = true;
 
-        // La plataforma se inyecta: el helper `isAndroid()` del core necesita
-        // una aplicación Laravel arrancada.
+        // The platform is injected: the core `isAndroid()` helper needs a
+        // booted Laravel application.
         $this->updater = new ApkUpdater(fn (): bool => (bool) $GLOBALS['apk_updater_android']);
     }
 

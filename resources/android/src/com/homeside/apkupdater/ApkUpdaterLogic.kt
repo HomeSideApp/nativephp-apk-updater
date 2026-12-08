@@ -1,11 +1,11 @@
 package com.homeside.apkupdater
 
 /**
- * Estado de una descarga, sin depender de Android.
+ * State of a download, without depending on Android.
  *
- * La capa nativa traduce las constantes de `DownloadManager` a este enum, así
- * que la parte que decide qué se le informa a PHP se puede testear en una JVM
- * común, sin emulador ni Robolectric.
+ * The native layer maps the `DownloadManager` constants onto this enum, so the
+ * part that decides what PHP is told can be tested on a plain JVM, with no
+ * emulator and no Robolectric.
  */
 enum class DownloadState(val wire: String) {
     Pending("pending"),
@@ -17,19 +17,20 @@ enum class DownloadState(val wire: String) {
 }
 
 /**
- * Reglas puras del plugin: nada acá toca `Context`, `Intent` ni cursores.
+ * The plugin's pure rules: nothing here touches a `Context`, an `Intent` or a
+ * cursor.
  *
- * Todo lo que se puede equivocar en silencio —un porcentaje dividido por cero,
- * un id que llega como string, un checksum con mayúsculas, un nombre de archivo
- * con `../`— vive en este archivo y tiene test propio.
+ * Everything that can go wrong silently —a percentage divided by zero, an id
+ * that arrives as a string, a checksum in upper case, a file name containing
+ * `../`— lives in this file and has its own test.
  */
 object ApkUpdaterLogic {
 
     fun stateName(state: DownloadState): String = state.wire
 
     /**
-     * Porcentaje 0..100. Total desconocido (0 o negativo) se reporta como 0 en
-     * vez de dividir por cero; pasado el 100% se recorta.
+     * Percentage 0..100. An unknown total (0 or negative) is reported as 0
+     * instead of dividing by zero; anything past 100% is clamped.
      */
     fun progress(downloaded: Long, total: Long): Int {
         if (total <= 0L || downloaded <= 0L) {
@@ -40,13 +41,13 @@ object ApkUpdaterLogic {
     }
 
     /**
-     * Los ids llegan como número o como string según cómo los serialice el
-     * puente; cualquier otra cosa (o un id no positivo) se rechaza.
+     * Ids arrive as a number or as a string depending on how the bridge
+     * serialises them; anything else (or a non-positive id) is rejected.
      */
     fun parseId(raw: Any?): Long? {
         val id = when (raw) {
-            // JSON puede entregar 42 como Double: se acepta si es entero, y se
-            // rechaza 3.5 en vez de truncarlo a 3 en silencio.
+            // JSON can hand `42` over as a Double: accept it when it is a whole
+            // number, and reject 3.5 instead of silently truncating it to 3.
             is Number -> raw.toLong().takeIf { candidate -> raw.toDouble() == candidate.toDouble() }
             is String -> raw.trim().toLongOrNull()
             else -> null
@@ -64,8 +65,8 @@ object ApkUpdaterLogic {
     }
 
     /**
-     * Comparación tolerante a mayúsculas y espacios, que es como llegan los
-     * hashes desde un manifiesto editado a mano.
+     * Comparison tolerant of case and surrounding whitespace, which is how
+     * hashes arrive from a hand-edited manifest.
      */
     fun checksumMatches(actual: String?, expected: String?): Boolean {
         if (actual == null || expected == null) {
@@ -80,8 +81,8 @@ object ApkUpdaterLogic {
     }
 
     /**
-     * El nombre del archivo viene de un manifiesto remoto, así que se trata como
-     * entrada no confiable: sin rutas, sin caracteres raros, siempre `.apk`.
+     * The file name comes from a remote manifest, so it is treated as untrusted
+     * input: no paths, no odd characters, always `.apk`.
      */
     fun safeFileName(raw: String?, fallback: String = "update.apk"): String {
         val candidate = raw
@@ -102,7 +103,7 @@ object ApkUpdaterLogic {
             return fallback
         }
 
-        // El límite se aplica al nombre final, dejando lugar para ".apk".
+        // The limit applies to the final name, leaving room for ".apk".
         val maxLength = 120
         val base = cleaned
             .removeSuffix(".apk")

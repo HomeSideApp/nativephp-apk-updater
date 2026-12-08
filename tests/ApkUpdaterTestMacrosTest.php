@@ -8,9 +8,9 @@ use Native\Mobile\Testing\TestableComponent;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Las macros son la superficie que consumen las apps, así que lo que se prueba
- * es el contrato: que existan, que respondan lo que PHP espera y que sean
- * idempotentes (el provider puede bootear más de una vez en la misma suite).
+ * The macros are the surface host apps consume, so what is tested here is the
+ * contract: that they exist, that they answer what PHP reads, and that they
+ * are idempotent (the provider may boot more than once in the same suite).
  */
 final class ApkUpdaterTestMacrosTest extends TestCase
 {
@@ -24,11 +24,11 @@ final class ApkUpdaterTestMacrosTest extends TestCase
     public function test_it_registers_every_macro(): void
     {
         foreach (ApkUpdaterTestMacros::macros()['bridge'] as $macro) {
-            $this->assertTrue(FakeBridge::hasMacro($macro), "Falta la macro de bridge [{$macro}].");
+            $this->assertTrue(FakeBridge::hasMacro($macro), "Missing bridge macro [{$macro}].");
         }
 
         foreach (ApkUpdaterTestMacros::macros()['component'] as $macro) {
-            $this->assertTrue(TestableComponent::hasMacro($macro), "Falta la macro de componente [{$macro}].");
+            $this->assertTrue(TestableComponent::hasMacro($macro), "Missing component macro [{$macro}].");
         }
     }
 
@@ -82,8 +82,8 @@ final class ApkUpdaterTestMacrosTest extends TestCase
 
     public function test_the_assertion_macros_read_the_recorded_calls(): void
     {
-        // Se valida el contrato con el FakeBridge: el filtro recibe el payload
-        // decodificado, que es lo que usan nuestras macros.
+        // The contract with FakeBridge is what gets validated: the filter
+        // receives the decoded payload, which is what our macros rely on.
         $bridge = new FakeBridge;
         $bridge->call('ApkUpdater.Download', '{"url":"https://example.test/app.apk"}');
 

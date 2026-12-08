@@ -8,13 +8,13 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
- * La lógica que puede fallar en silencio: porcentajes, ids que llegan como
- * string, hashes con mayúsculas y nombres de archivo hostiles.
+ * The logic that can fail silently: percentages, ids that arrive as strings,
+ * hashes in upper case and hostile file names.
  */
 class ApkUpdaterLogicTest {
 
     @Test
-    @DisplayName("progress nunca divide por cero ni pasa de 100")
+    @DisplayName("progress never divides by zero and never exceeds 100")
     fun progressIsClampedAndSafe() {
         assertEquals(0, ApkUpdaterLogic.progress(0, 0))
         assertEquals(0, ApkUpdaterLogic.progress(100, 0))
@@ -27,7 +27,7 @@ class ApkUpdaterLogicTest {
     }
 
     @Test
-    @DisplayName("parseId acepta número o string y rechaza el resto")
+    @DisplayName("parseId accepts a number or a numeric string and rejects the rest")
     fun parseIdAcceptsNumbersAndNumericStrings() {
         assertEquals(42L, ApkUpdaterLogic.parseId(42))
         assertEquals(42L, ApkUpdaterLogic.parseId(42L))
@@ -37,7 +37,7 @@ class ApkUpdaterLogicTest {
     }
 
     @Test
-    @DisplayName("parseId rechaza ids inválidos o no positivos")
+    @DisplayName("parseId rejects invalid or non-positive ids")
     fun parseIdRejectsInvalidIds() {
         assertNull(ApkUpdaterLogic.parseId(null))
         assertNull(ApkUpdaterLogic.parseId(""))
@@ -48,7 +48,7 @@ class ApkUpdaterLogicTest {
     }
 
     @Test
-    @DisplayName("sólo un SHA-256 de 64 caracteres hexadecimales es válido")
+    @DisplayName("only a 64-character hexadecimal SHA-256 is valid")
     fun sha256Validation() {
         assertTrue(ApkUpdaterLogic.isValidSha256("a".repeat(64)))
         assertTrue(ApkUpdaterLogic.isValidSha256("A1B2C3D4E5F6".repeat(5) + "A1B2"))
@@ -62,7 +62,7 @@ class ApkUpdaterLogicTest {
     }
 
     @Test
-    @DisplayName("el checksum se compara sin importar mayúsculas ni espacios")
+    @DisplayName("the checksum is compared ignoring case and surrounding whitespace")
     fun checksumComparisonIsForgiving() {
         val expected = "905615432b8d565a004a1e4f1e6b39723cab9c1f2cb95e22553f91a61bb95851"
 
@@ -76,14 +76,14 @@ class ApkUpdaterLogicTest {
     }
 
     @Test
-    @DisplayName("toHex produce el formato que espera el manifiesto")
+    @DisplayName("toHex produces the format the manifest expects")
     fun toHexProducesLowercasePairs() {
         assertEquals("00ff10ab", ApkUpdaterLogic.toHex(byteArrayOf(0x00, 0xFF.toByte(), 0x10, 0xAB.toByte())))
         assertEquals("", ApkUpdaterLogic.toHex(ByteArray(0)))
     }
 
     @Test
-    @DisplayName("safeFileName neutraliza rutas y extensiones raras")
+    @DisplayName("safeFileName neutralises paths and odd extensions")
     fun safeFileNameStripsPaths() {
         assertEquals("update.apk", ApkUpdaterLogic.safeFileName(null))
         assertEquals("update.apk", ApkUpdaterLogic.safeFileName(""))
@@ -97,14 +97,14 @@ class ApkUpdaterLogicTest {
         assertEquals("update.apk", ApkUpdaterLogic.safeFileName(".."))
         assertEquals("update.apk", ApkUpdaterLogic.safeFileName("."))
 
-        assertEquals("sin_extension.apk", ApkUpdaterLogic.safeFileName("sin extension"))
-        assertEquals("con_espacios.apk", ApkUpdaterLogic.safeFileName("con espacios"))
+        assertEquals("no_extension.apk", ApkUpdaterLogic.safeFileName("no extension"))
+        assertEquals("with_spaces.apk", ApkUpdaterLogic.safeFileName("with spaces"))
         assertEquals("env.apk", ApkUpdaterLogic.safeFileName(".env"))
         assertEquals("APK.apk", ApkUpdaterLogic.safeFileName("APK"))
     }
 
     @Test
-    @DisplayName("el nombre se recorta para no romper el sistema de archivos")
+    @DisplayName("the name is shortened so the filesystem accepts it")
     fun safeFileNameIsBounded() {
         val long = "a".repeat(300) + ".apk"
 
@@ -115,7 +115,7 @@ class ApkUpdaterLogicTest {
     }
 
     @Test
-    @DisplayName("el enum expone los nombres que consume PHP")
+    @DisplayName("the enum exposes the names PHP consumes")
     fun stateNamesMatchThePhpContract() {
         assertEquals("pending", ApkUpdaterLogic.stateName(DownloadState.Pending))
         assertEquals("running", ApkUpdaterLogic.stateName(DownloadState.Running))

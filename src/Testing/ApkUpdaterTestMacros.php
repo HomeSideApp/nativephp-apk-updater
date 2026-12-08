@@ -6,16 +6,17 @@ use Native\Mobile\Testing\FakeBridge;
 use Native\Mobile\Testing\TestableComponent;
 
 /**
- * Helpers para que las apps testeen su flujo de actualización sin dispositivo.
+ * Helpers so host apps can test their update flow without a device.
  *
- * Se registran solos: `ApkUpdaterServiceProvider` llama a `register()` en
- * `boot()`, y el guard de `class_exists` deja el paquete inerte en producción.
+ * They register themselves: `ApkUpdaterServiceProvider` calls `register()` in
+ * `boot()`, and the `class_exists` guard leaves the package inert in
+ * production.
  *
  * ```php
  * Native::fakeBridge()->withApkUpdaterDownloaded(id: '7');
  *
  * Native::test(Profile::class)
- *     ->press('Descargar actualización')
+ *     ->press('Download update')
  *     ->assertApkUpdaterDownloaded('https://example.test/app.apk');
  * ```
  */
@@ -56,8 +57,8 @@ final class ApkUpdaterTestMacros
     }
 
     /**
-     * Nombres registrados, para que la app pueda comprobar que las macros
-     * existen sin llamarlas.
+     * Registered names, so a host app can assert the macros exist without
+     * calling them.
      *
      * @return array{bridge: list<string>, component: list<string>}
      */

@@ -1,6 +1,5 @@
 package com.homeside.apkupdater
 
-import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
@@ -182,10 +181,6 @@ object ApkUpdaterFunctions {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
 
-                if (context !is Activity) {
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-
                 context.startActivity(intent)
 
                 mapOf("started" to "true")
@@ -237,7 +232,7 @@ object ApkUpdaterFunctions {
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    /** Traduce las constantes de Android al enum puro, una sola vez. */
+    /** Maps the Android constants onto the pure enum, in one place. */
     private fun stateOf(status: Int): DownloadState = when (status) {
         DownloadManager.STATUS_PENDING -> DownloadState.Pending
         DownloadManager.STATUS_RUNNING -> DownloadState.Running

@@ -91,9 +91,9 @@ final class ApkUpdater
      * Sends the user to "Install unknown apps" for this application, which is
      * where they have to grant the permission the installer needs.
      *
-     * Es "disparar y olvidar": si el lado nativo no contesta (una app vieja sin
-     * la función, un bridge que falló), devolver un error es mejor que tirar una
-     * excepción desde el camino que ya está manejando otro error.
+     * Fire and forget: when the native side does not answer (an older app that
+     * has no such function, a bridge that failed), returning an error is better
+     * than throwing from a code path that is already handling another error.
      *
      * @return array<string, string>
      */

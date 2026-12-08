@@ -3,12 +3,11 @@ plugins {
 }
 
 /**
- * Módulo JVM para la lógica pura del plugin.
+ * JVM module for the plugin's pure logic.
  *
- * Compila `ApkUpdaterLogic.kt` (sin Android de por medio) y lo testea con
- * JUnit. Corre en segundos y no necesita emulador ni Robolectric: es la red de
- * seguridad para el parseo de ids, el cálculo de progreso y la comparación de
- * checksums.
+ * It compiles `ApkUpdaterLogic.kt` (with no Android involved) and tests it with
+ * JUnit. It runs in seconds and needs neither an emulator nor Robolectric: it is
+ * the safety net for id parsing, progress maths and checksum comparison.
  *
  *   ./gradlew test
  */

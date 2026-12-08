@@ -14,8 +14,8 @@ final class ApkUpdaterServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Sólo hace algo cuando las clases de testing de NativePHP están
-        // cargadas; en producción el guard las saltea.
+        // Only does something when NativePHP's testing classes are loaded; in
+        // production the guard skips it.
         ApkUpdaterTestMacros::register();
     }
 }
