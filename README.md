@@ -290,6 +290,21 @@ Open an issue at
 [HomeSideApp/nativephp-apk-updater](https://github.com/HomeSideApp/nativephp-apk-updater/issues).
 Version history lives in [CHANGELOG.md](CHANGELOG.md).
 
+## Versioning
+
+This package follows [Semantic Versioning](https://semver.org). The git tag is
+the source of truth: `composer.json` carries no `version` field, and Composer
+derives `vX.Y.Z` from the tag on `master`.
+
+| Change | Bump |
+|---|---|
+| Removing or renaming a public method, a bridge-function name, an error code or the Kotlin entry point | **major** |
+| A new method, bridge function, error code, permission or optional option | **minor** |
+| A bug fix or internal change with no API difference | **patch** |
+
+The first stable tag is `v1.0.0`; there is no `0.y.z` line. Pre-releases use
+`vX.Y.Z-rc.N`.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
